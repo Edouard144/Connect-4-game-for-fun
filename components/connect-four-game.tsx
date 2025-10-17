@@ -53,9 +53,12 @@ export default function ConnectFourGame() {
 
   const [timeLeft, setTimeLeft] = useState(15)
   const [showConfetti, setShowConfetti] = useState(false)
+  const [isBusy, setIsBusy] = useState(false)
 
-  // Fetch scoreboard on mount
+  // Sync backend game state and fetch scoreboard on mount
   useEffect(() => {
+    // ensure backend is in a clean state to match local initial state
+    startNewGame().catch(() => {})
     loadScoreboard()
   }, [])
 
@@ -103,11 +106,12 @@ export default function ConnectFourGame() {
   }
 
   const handleMove = async (column: number) => {
-    if (gameState.winner || gameState.isDraw || gameState.blockedColumn === column) {
+    if (isBusy || gameState.winner || gameState.isDraw || gameState.blockedColumn === column) {
       return
     }
 
     try {
+      setIsBusy(true)
       const data = await makeMove({
         player: gameState.currentPlayer,
         column,
@@ -129,14 +133,18 @@ export default function ConnectFourGame() {
       }
     } catch (error) {
       console.error("[v0] Failed to make move:", error)
+    } finally {
+      setIsBusy(false)
     }
   }
 
   const handlePowerUp = async (type: PowerUpType, column: number) => {
+    if (isBusy) return
     const playerPowerUps = powerUps[gameState.currentPlayer]
     if (!playerPowerUps[type]) return
 
     try {
+      setIsBusy(true)
       const data = await applyPowerUp({
         player: gameState.currentPlayer,
         type,
@@ -163,6 +171,8 @@ export default function ConnectFourGame() {
       setTimeLeft(15)
     } catch (error) {
       console.error("[v0] Failed to use power-up:", error)
+    } finally {
+      setIsBusy(false)
     }
   }
 
@@ -207,7 +217,7 @@ export default function ConnectFourGame() {
         <div className="flex flex-col gap-4">
           <div className="bg-card border border-border rounded-lg p-6">
             <h2 className="text-2xl font-bold mb-2" style={{ color: "var(--color-player-red)" }}>
-              Player 1 (Red)
+              Player 1 (Blue)
             </h2>
             <Timer
               timeLeft={gameState.currentPlayer === "X" ? timeLeft : 15}

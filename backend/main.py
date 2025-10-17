@@ -69,7 +69,7 @@ class ConnectFourEngine:
         if self.blocked_column == column:
             raise ValueError("Column is blocked")
         if player != self.current_player:
-            raise ValueError("Not this player's turn")
+            raise ValueError(f"Not this player's turn. Current player: {self.current_player}, requested: {player}")
 
         # drop from bottom
         for row in range(ROWS - 1, -1, -1):

@@ -46,7 +46,14 @@ export async function makeMove(data: MoveRequest): Promise<GameStateResponse> {
   })
 
   if (!response.ok) {
-    throw new Error(`Failed to make move: ${response.statusText}`)
+    let detail = response.statusText
+    try {
+      const body = await response.json()
+      if (body?.detail) detail = body.detail
+    } catch (_) {
+      // ignore json parse error and keep statusText
+    }
+    throw new Error(`Failed to make move: ${detail}`)
   }
 
   return response.json()
@@ -65,7 +72,14 @@ export async function applyPowerUp(data: PowerUpRequest): Promise<GameStateRespo
   })
 
   if (!response.ok) {
-    throw new Error(`Failed to use power-up: ${response.statusText}`)
+    let detail = response.statusText
+    try {
+      const body = await response.json()
+      if (body?.detail) detail = body.detail
+    } catch (_) {
+      // ignore
+    }
+    throw new Error(`Failed to use power-up: ${detail}`)
   }
 
   return response.json()
